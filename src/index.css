@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+/* One font only: JetBrains Mono, subset (ASCII + box drawing + blocks) and inlined at build. */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/jbmono-subset.woff2") format("woff2");
+}
+
+:root {
+  /* overwritten from src/config.ts at startup — these are just safe defaults */
+  --bg: #000;
+  --text: #ecebe6;
+  --dim: #6f6f6f;
+  --red: #ff5a5a;
+  --green: #22c55e;
+  --pink: #ffa8c5;
+  --font: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip; /* never a horizontal scrollbar (clip keeps position:sticky working) */
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--pink);
+  color: #000;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------ HERO */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh; /* small viewport: stays put when the mobile URL bar collapses */
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top) + 20px) 8px 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-canvas {
+  display: block;
+  max-width: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  text-align: center;
+  color: var(--dim);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+  user-select: none;
+}
+.hint.show {
+  opacity: 1;
+}
+.hint.gone {
+  opacity: 0;
+  transition-duration: 0.45s;
+}
+.hint span {
+  display: inline-block;
+  animation: pulse 2.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- LETTER */
+.letter {
+  position: relative;
+  /* --k = viewports of scroll (set from the letter length in Letter.tsx) */
+  height: calc(var(--k, 3) * 100vh);
+  height: calc(var(--k, 3) * 100svh);
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 56px) max(22px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 112px) max(22px, env(safe-area-inset-left));
+}
+
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.view.follow {
+  align-items: flex-start;
+}
+
+.block {
+  position: relative;
+  width: min(100%, 60ch);
+  font-size: 16px;
+  line-height: 1.7;
+  will-change: transform;
+}
+
+.letter-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-align: left;
+  color: var(--text);
+}
+.letter-text .rest {
+  color: transparent;
+  user-select: none;
+}
+
+/* Block caret: absolutely positioned at its in-flow spot, so it never affects wrapping. */
+.caret {
+  position: absolute;
+  color: var(--text);
+  pointer-events: none;
+  animation: blink 1.05s steps(1, end) infinite;
+}
+.caret.typing {
+  animation: none;
+  opacity: 1;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.sig {
+  margin: 1.7em 0 0;
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 1.4s ease,
+    transform 1.4s ease;
+}
+.sig.on {
+  opacity: 1;
+  transform: none;
+}
+.sig .heart {
+  color: var(--pink);
+}
+
+/* Progress bar — [████░░░░░░] */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding-top: calc(env(safe-area-inset-top) + 16px);
+  text-align: center;
+  white-space: pre;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+  user-select: none;
+}
+.bar.on {
+  opacity: 1;
+}
+.bar-fill {
+  color: var(--text);
+}
+.bar-dim {
+  color: var(--dim);
+}
+
+/* Reduced motion: letter is shown at once in normal flow. */
+.letter.reduced {
+  height: auto;
+}
+.letter.reduced .panel {
+  position: relative;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.letter.reduced .sig {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------- ENDING */
+.ending-canvas {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* large viewport: no resize while the URL bar moves */
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.ending-canvas.on {
+  opacity: 1;
+  transition-duration: 1.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint span,
+  .caret {
+    animation: none;
+  }
+  .hero-canvas,
+  .ending-canvas,
+  .hint,
+  .bar {
+    transition-duration: 0.01s;
+  }
+}
